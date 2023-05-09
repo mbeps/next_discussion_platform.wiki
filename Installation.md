@@ -1,63 +1,175 @@
-# Requirements
+# **Requirements**
+These are the components needed to run the project. 
 * **Node**: 18 (LTS)
 * **Firebase**: v9
 
-# Usage
-1. [Clone the repository](#clone-the-repository)
-2. [Generate `env.local` for Firebase Web App](#generate-envlocal-for-firebase-web-app)
-3. [Configure Firebase Authentication](#configure-firebase-authentication)
-4. [Enable Cloud Functions for Firebase](#enable-cloud-functions-for-firebase)
-5. [Run Project](#run-project)
+# **Local Project Environment**
 
-## Clone the repository
-```bash
-git clone git@github.com:mbeps/next_discussion_platform.git
+## Step 1: **Clone the project locally**
+
+To clone the project repository to your local machine, open a terminal and run:
+
+```sh
+git clone https://github.com/mbeps/next_discussion_platform.git
 ```
-Or download the Zip archive file and extract it.
 
-## Generate `env.local` for Firebase Web App
-1. Go to [Firebase Console](https://console.firebase.google.com/) 
-2. Create a project with any name
-3. Select `Web` project from created project page
-4. Give the web app any nickname
-5. Firebase SDK will provide the necessary keys 
-6. Copy the keys 1 by 1 and add them to a `env.local` file (`env.example` is provided)
+## Step 2: **Set up the environment**
 
-## Configure Firebase Authentication
-**This is required for the app to be able to authenticate users**
-1. Go the Authentication section
-![Screenshot from 2023-02-05 14-07-56](https://user-images.githubusercontent.com/58662575/216824411-827e6767-a18c-4d4c-b37c-66e01b0e8717.png)
-2. Go to `Sign-In method` and `Add new provider` 
-![Screenshot from 2023-02-05 14-08-07](https://user-images.githubusercontent.com/58662575/216824461-c427348a-ce92-4675-b0b8-c82b91f26238.png)
-3. Add `Google`, `GitHub` and `Email/Password`
+1. Navigate to the project directory:
 
+```sh
+cd next_discussion_platform
+```
 
-## Enable Cloud Functions for Firebase 
-1. On the Firebase project console, go to the `Functions` section
-![Screenshot from 2023-02-05 13-40-09](https://user-images.githubusercontent.com/58662575/216824614-67aa9530-9d83-4431-915f-dfe05f4b34ff.png)
+2. Copy the `.env.example` file and rename it to `.env.local`:
 
-2. Click on `Get Started` 
-3. Install Firebase Tools using 
-```bash
+```sh
+cp .env.example .env.local
+```
+
+3. Open the `.env.local` file and populate it with the required Firebase secrets.
+
+## Step 3: **Set up Firebase**
+These are step-by-step instructions on how to configure Firebase for the Next.JS application. It covers obtaining Firebase secrets, enabling authentication methods, setting up Firestore database and indexing, configuring storage, and enabling cloud functions.
+
+### Step 3.1: **Create a Firebase project**
+
+1. Go to the [Firebase Console](https://console.firebase.google.com/).
+2. Click on "Add project" to create a new Firebase project.
+3. Fill in the required details, enable Google Analytics if desired, and create the project.
+
+### Step 3.2: **Obtain Firebase secrets and add them to the `.env.local` file**
+
+1. In your Firebase project, go to "Project settings" by clicking on the gear icon in the top left corner.
+2. In the "General" tab, scroll down to the "Your apps" section and click on the "</>" icon to add a web app.
+3. Fill in the app details and register the app.
+4. After registering, you will be provided with a Firebase SDK configuration object. Copy the values of `apiKey`, `authDomain`, `projectId`, `storageBucket`, `messagingSenderId`, and `appId`.
+5. Open the `.env.local` file in your Next.JS project and populate it with the copied Firebase secrets:
+
+```e
+NEXT_PUBLIC_FIREBASE_API_KEY<your-api-key>
+NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN=<your-auth-domain>
+NEXT_PUBLIC_FIREBASE_PROJECT_ID=<your-project-id>
+NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET=<your-storage-bucket>
+NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID=<your-messaging-sender-id>
+NEXT_PUBLIC_FIREBASE_APP_ID=<your-app-id>
+```
+
+### Step 3.3: **Enable authentication methods**
+
+These are required to allow you to authenticate into the app using these providers:
+1. In your Firebase project, go to the "Authentication" section from the left-side menu.
+2. Click on the "Sign-in method" tab.
+3. Enable and configure the desired sign-in providers, such as GitHub, Google, and Email/Password.
+
+**For GitHub authentication:**
+
+To allow you to use your GitHub account to sign into Circus, go to your GitHub account:
+- Go to [GitHub Developer settings](https://github.com/settings/developers).
+- Click on "New OAuth App" and fill in the required details. Use the "Authorized callback URL" provided by Firebase.
+- After registering, copy the "Client ID" and "Client Secret".
+- Paste them into the GitHub authentication configuration in Firebase.
+
+**For Google authentication:**
+
+To allow you to use your Google account to sign into Circus, go to your Google account:
+- Click on "Google" in the sign-in providers list.
+- Enable the provider and fill in the required details, such as the "Project support email".
+- Save the changes.
+
+### Step 3.4: **Set up Firestore database and indexing**
+
+Firebase indexing is used to improve query performance by requiring an index for every query. 
+The indexes required for the most basic queries are automatically created for you. 
+As you use and test your app, Cloud Firestore generates error messages that help you create additional indexes your app requires.
+
+1. In your Firebase project, go to the "Firestore Database" section from the left-side menu.
+2. Click on "Create database" and choose the "Start in production mode" or "Start in test mode" based on your preference.
+3. Select a Cloud Firestore location and enable the database.
+4. In the "Indexes" tab, click on "Add index" and set up the following indexes:
+
+| Collection ID | Fields Indexed                                                     |
+| ------------- | ------------------------------------------------------------------ |
+| `posts`       | `communityId` Ascending `createdAt` Descending __name__ Descending |
+| `comments`    | `postId` Ascending `createdAt` Descending __name__ Descending      |
+
+### Step 3.5: **Set up Firebase Storage**
+
+This is required to allow Firebase to store post images.
+
+1. In your Firebase project, go to the "Storage" section from the left-side menu.
+2. Click on "Get started" and follow the prompts to set up a Cloud Storage bucket.
+
+### Step 3.6: **Set up Cloud Functions**
+
+These cloud functions are used in this project to automatically add and remove users to and from the Firestore database as users are created and deleted to and from Firebase Authentication. 
+
+1. Ensure you have installed Firebase tools globally on your system. If not, run:
+
+```sh
 npm install -g firebase-tools
 ```
-> You may need elevated privileges in which case you `sudo`
-4. Initialize Firebase project
-```bash
+
+2. Log in to Firebase:
+
+```sh
+firebase login
+```
+
+3. In your Next.JS project directory, initialize the Firebase project:
+
+```sh
 firebase init
 ```
-5. On the terminal, select `Functions: Configure a Cloud Functions directory and its files` by pressing `Space` to select and `Enter` to submit
-6. For `Please select an option:` select `Use an existing project`
-7. For `Select a default Firebase project for this directory:`select the appropriate project
-8. For `What language would you like to use to write Cloud Functions?` select `TypeScript`
-9. For `Do you want to use ESLint to catch probable bugs and enforce style?` select `Y` (yes)
-10. For `Do you want to install dependencies with npm now?` select `Y` (yes)
-11. Deploy the functions to Firebase
-```bash
+
+When prompted, follow these selections:
+
+- Select `Functions: Configure a Cloud Functions directory and its files` by pressing Space to select and Enter to submit.
+- Choose `Use an existing project`.
+- Select the appropriate project for `Select a default Firebase project for this directory`.
+- Choose `TypeScript` for `What language would you like to use to write Cloud Functions?`.
+- Select `Y` (yes) for `Do you want to use ESLint to catch probable bugs and enforce style?`.
+- Choose `Y` (yes) for `Do you want to install dependencies with npm now?`.
+
+4. Navigate to the `functions` directory:
+
+```sh
+cd functions
+```
+
+5. Develop your cloud functions in the `src` directory using TypeScript. Use the `index.ts` file as the main entry point for your functions.
+
+6. Compile your TypeScript code by running:
+
+```sh
+npm run build
+```
+
+7. Deploy the cloud functions to Firebase:
+
+```sh
 firebase deploy --only functions
 ```
 
-## Run Project
-```bash
+## Step 4: **Run the Next.JS project**
+
+1. In your terminal, navigate back to the root of the Next.JS project directory:
+
+```sh
+cd ..
+```
+
+2. Install the required dependencies:
+
+```sh
+npm install
+```
+
+3. Run the development server:
+
+```sh
 npm run dev
 ```
+
+The project should now be running on `http://localhost:3000`.
+
