@@ -1,3 +1,18 @@
+This guide provides step-by-step instructions on how to set up and configure a Next.JS application with Firebase integration. Firebase is a platform developed by Google that offers various backend services, such as authentication, database, storage, and cloud functions. By following these instructions, you will learn how to obtain Firebase secrets, enable authentication methods, set up Firestore database and indexing, configure storage (if needed), set up cloud functions, and run the Next.JS project.
+
+- [**Requirements**](#requirements)
+- [**Local Project Environment**](#local-project-environment)
+	- [Step 1: **Clone the project locally**](#step-1-clone-the-project-locally)
+	- [Step 2: **Set up the environment**](#step-2-set-up-the-environment)
+	- [Step 3: **Set up Firebase**](#step-3-set-up-firebase)
+		- [Step 3.1: **Create a Firebase project**](#step-31-create-a-firebase-project)
+		- [Step 3.2: **Obtain Firebase secrets and add them to the `.env.local` file**](#step-32-obtain-firebase-secrets-and-add-them-to-the-envlocal-file)
+		- [Step 3.3: **Enable authentication methods**](#step-33-enable-authentication-methods)
+		- [Step 3.4: **Set up Firestore database and indexing**](#step-34-set-up-firestore-database-and-indexing)
+		- [Step 3.5: **Set up Firebase Storage**](#step-35-set-up-firebase-storage)
+		- [Step 3.6: **Set up Cloud Functions**](#step-36-set-up-cloud-functions)
+	- [Step 4: **Run the Next.JS project**](#step-4-run-the-nextjs-project)
+
 # **Requirements**
 These are the components needed to run the project. 
 * **Node**: 18 (LTS)
