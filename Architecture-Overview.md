@@ -37,7 +37,7 @@ Stores application-specific user profiles.
     * `postVotes`: Tracks the user's voting history to ensure they cannot vote on the same post twice and to highlight their previous votes in the UI.
 
 ### **`communities` Collection**
-Stores metadata for the discussion forums (subreddits).
+Stores metadata for the discussion forums (communities).
 * **Document ID:** `communityId` (Unique string, e.g., "reactjs")
 * **Fields:**
     * `creatorId`: String (UID of the user who created it)
